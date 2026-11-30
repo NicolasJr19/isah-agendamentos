@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 
 interface Procedimento {
@@ -13,74 +14,103 @@ interface Procedimento {
 }
 
 export default function ProcedimentoPage() {
-  const [procedimentos, setProcedimentos] = useState<Procedimento[]>([
-    {
-      id: 1,
-      nome: "Hidratação de Carbono",
-      descricao:
-        "Cerca de 45% a 50% da massa do cabelo é composta por carbono e a Hidratação de Carbono auxilia na reposição, devolve viçosidade, brilho e vitalidade, fortalece a fibra capilar e ajuda a reduzir em até 80% a quebra dos fios.",
-      preco: 180,
-      duracao: 180,
-      ativo: true,
-    },
-    {
-      id: 2,
-      nome: "Reposição de Lipídios, Escova e Baby liss",
-      descricao:
-        "Os lipídios ajudam a proteger a fibra capilar, mantendo a hidratação, a maciez e a elasticidade dos fios. Reduzem o frizz, combatem o ressecamento, devolvem o brilho e ajudam a proteger os cabelos contra agressões externas.",
-      preco: 100,
-      duracao: 60,
-      ativo: true,
-    },
-  ]);
+  const [procedimentos, setProcedimentos] = useState<Procedimento[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
 
   const [modalAberto, setModalAberto] = useState(false);
-
-  const [procedimentoEditando, setProcedimentoEditando] = useState<
-    number | null
-  >(null);
+  const [procedimentoEditando, setProcedimentoEditando] = useState<number | null>(null);
 
   const [nome, setNome] = useState("");
   const [descricao, setDescricao] = useState("");
   const [preco, setPreco] = useState("");
   const [duracao, setDuracao] = useState("");
 
-  function salvarProcedimento() {
-    if (!nome || !descricao || !preco || !duracao) {
+  // BUSCAR PROCEDIMENTOS NO BANCO
+  const carregarProcedimentos = useCallback(async () => {
+    try {
+      setErro("");
+
+      const resposta = await fetch("/api/procedimentos");
+
+      if (!resposta.ok) {
+        throw new Error("Não foi possível carregar os procedimentos.");
+      }
+
+      const dados: Procedimento[] = await resposta.json();
+
+      setProcedimentos(dados);
+    } catch (error) {
+      console.error(error);
+      setErro("Erro ao carregar os procedimentos.");
+    } finally {
+      setCarregando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    carregarProcedimentos();
+  }, [carregarProcedimentos]);
+
+  // CADASTRAR OU EDITAR
+  async function salvarProcedimento() {
+    if (!nome.trim() || !descricao.trim() || !preco || !duracao) {
       alert("Preencha todos os campos.");
       return;
     }
 
-    if (procedimentoEditando !== null) {
-      setProcedimentos((listaAtual) =>
-        listaAtual.map((procedimento) =>
-          procedimento.id === procedimentoEditando
-            ? {
-                ...procedimento,
-                nome,
-                descricao,
-                preco: Number(preco),
-                duracao: Number(duracao),
-              }
-            : procedimento,
-        ),
-      );
-    } else {
-      const novoProcedimento: Procedimento = {
-        id: Date.now(),
-        nome,
-        descricao,
-        preco: Number(preco),
-        duracao: Number(duracao),
-        ativo: true,
-      };
-
-      setProcedimentos((listaAtual) => [...listaAtual, novoProcedimento]);
+    if (Number(preco) <= 0 || Number(duracao) <= 0) {
+      alert("Informe um preço e uma duração válidos.");
+      return;
     }
 
-    limparFormulario();
+    const dados = {
+      nome: nome.trim(),
+      descricao: descricao.trim(),
+      preco: Number(preco),
+      duracao: Number(duracao),
+    };
+
+    try {
+      const editando = procedimentoEditando !== null;
+
+      const resposta = await fetch("/api/procedimentos", {
+        method: editando ? "PUT" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(
+          editando
+            ? { ...dados, id: procedimentoEditando }
+            : dados
+        ),
+      });
+
+      const resultado = await resposta.json();
+
+      if (!resposta.ok) {
+        throw new Error(resultado.erro || "Não foi possível salvar.");
+      }
+
+      await carregarProcedimentos();
+      limparFormulario();
+
+      alert(
+        editando
+          ? "Procedimento atualizado com sucesso!"
+          : "Procedimento cadastrado com sucesso!"
+      );
+    } catch (error) {
+      console.error(error);
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Erro ao salvar procedimento."
+      );
+    }
   }
 
+  // LIMPAR FORMULÁRIO
   function limparFormulario() {
     setNome("");
     setDescricao("");
@@ -90,25 +120,47 @@ export default function ProcedimentoPage() {
     setModalAberto(false);
   }
 
+  // PREPARAR EDIÇÃO
   function editarProcedimento(procedimento: Procedimento) {
     setProcedimentoEditando(procedimento.id);
-
     setNome(procedimento.nome);
     setDescricao(procedimento.descricao);
     setPreco(String(procedimento.preco));
     setDuracao(String(procedimento.duracao));
-
     setModalAberto(true);
   }
 
-  function excluirProcedimento(id: number) {
+  // EXCLUIR PROCEDIMENTO
+  async function excluirProcedimento(id: number) {
     const confirmar = confirm("Deseja excluir este procedimento?");
 
     if (!confirmar) return;
 
-    setProcedimentos(
-      procedimentos.filter((procedimento) => procedimento.id !== id),
-    );
+    try {
+      const resposta = await fetch(
+        `/api/procedimentos?id=${id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      const resultado = await resposta.json();
+
+      if (!resposta.ok) {
+        throw new Error(resultado.erro || "Não foi possível excluir.");
+      }
+
+      await carregarProcedimentos();
+
+      alert("Procedimento excluído com sucesso!");
+    } catch (error) {
+      console.error(error);
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Erro ao excluir procedimento."
+      );
+    }
   }
 
   return (
@@ -119,7 +171,7 @@ export default function ProcedimentoPage() {
             <h1 className="text-3xl font-semibold text-[#55483f]">
               Procedimentos
             </h1>
-            <p className="mt-2 text[#8b7b6d]">
+            <p className="mt-2 text-[#8b7b6d]">
               Gerencie os serviços oferecidos por você.
             </p>
           </div>
@@ -137,76 +189,101 @@ export default function ProcedimentoPage() {
         </div>
 
         <div className="overflow-hidden rounded-xl bg-white shadow-sm">
-          <table className="w-full text-left">
-            <thead className="bg-[#f7f3ee] text-[#55483f]">
-              <tr>
-                <th className="p-4">Procedimento</th>
-                <th className="p-4">Preço</th>
-                <th className="p-4">Duração</th>
-                <th className="p-4">Status</th>
-                <th className="p-4">Ações</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {procedimentos.map((procedimento) => (
-                <tr key={procedimento.id} className="border-t border-[#eee5dc]">
-                  <td className="p-4">
-                    <p className="font-medium text-[#55483f]">
-                      {procedimento.nome}
-                    </p>
-                    <p className="text-sm text-[#8b7b6d]">
-                      {procedimento.descricao}
-                    </p>
-                  </td>
-
-                  <td className="p-4 text-[#55483f]">
-                    {procedimento.preco.toLocaleString("pt-Br", {
-                      style: "currency",
-                      currency: "BRL",
-                    })}
-                  </td>
-
-                  <td className="p-4 text-[#55483f]">
-                    {procedimento.duracao} minutos
-                  </td>
-
-                  <td className="p-4">
-                    <span className="rounded-full bg-green-100 px-3 py-1 text-sm text-green-700">
-                      Ativo
-                    </span>
-                  </td>
-
-                  <td className="p-4">
-                    <div className="flex gap-3">
-                      <button
-                        title="Editar procedimento"
-                        onClick={() => editarProcedimento(procedimento)}
-                        className="text-[#b69a69]"
-                      >
-                        <Pencil size={18} />
-                      </button>
-
-                      <button
-                        title="Excluir procedimento"
-                        onClick={() => excluirProcedimento(procedimento.id)}
-                        className="text-red-500"
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  </td>
+          {carregando ? (
+            <p className="p-8 text-center text-[#8b7b6d]">
+              Carregando procedimentos...
+            </p>
+          ) : erro ? (
+            <p className="p-8 text-center text-red-600">
+              {erro}
+            </p>
+          ) : procedimentos.length === 0 ? (
+            <p className="p-8 text-center text-[#8b7b6d]">
+              Nenhum procedimento cadastrado.
+            </p>
+          ) : (
+            <table className="w-full text-left">
+              <thead className="bg-[#f7f3ee] text-[#55483f]">
+                <tr>
+                  <th className="p-4">Procedimento</th>
+                  <th className="p-4">Preço</th>
+                  <th className="p-4">Duração</th>
+                  <th className="p-4">Status</th>
+                  <th className="p-4">Ações</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+
+              <tbody>
+                {procedimentos.map((procedimento) => (
+                  <tr
+                    key={procedimento.id}
+                    className="border-t border-[#eee5dc]"
+                  >
+                    <td className="p-4">
+                      <p className="font-medium text-[#55483f]">
+                        {procedimento.nome}
+                      </p>
+                      <p className="text-sm text-[#8b7b6d]">
+                        {procedimento.descricao}
+                      </p>
+                    </td>
+
+                    <td className="p-4 text-[#55483f]">
+                      {procedimento.preco.toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      })}
+                    </td>
+
+                    <td className="p-4 text-[#55483f]">
+                      {procedimento.duracao} minutos
+                    </td>
+
+                    <td className="p-4">
+                      <span
+                        className={`rounded-full px-3 py-1 text-sm ${
+                          procedimento.ativo
+                            ? "bg-green-100 text-green-700"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {procedimento.ativo ? "Ativo" : "Inativo"}
+                      </span>
+                    </td>
+
+                    <td className="p-4">
+                      <div className="flex gap-3">
+                        <button
+                          title="Editar procedimento"
+                          onClick={() => editarProcedimento(procedimento)}
+                          className="text-[#b69a69]"
+                        >
+                          <Pencil size={18} />
+                        </button>
+
+                        <button
+                          title="Excluir procedimento"
+                          onClick={() => excluirProcedimento(procedimento.id)}
+                          className="text-red-500"
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
 
         {modalAberto && (
           <div className="fixed inset-0 flex items-center justify-center bg-black/40 p-4">
             <div className="w-full max-w-lg rounded-xl bg-white p-6">
               <h2 className="mb-6 text-xl font-semibold text-[#55483f]">
-                Novo procedimento
+                {procedimentoEditando !== null
+                  ? "Editar procedimento"
+                  : "Novo procedimento"}
               </h2>
 
               <div className="space-y-4">
@@ -243,7 +320,7 @@ export default function ProcedimentoPage() {
 
               <div className="mt-6 flex justify-end gap-3">
                 <button
-                  onClick={() => setModalAberto(false)}
+                  onClick={limparFormulario}
                   className="rounded-lg border px-4 py-2 text-[#55483f]"
                 >
                   Cancelar
