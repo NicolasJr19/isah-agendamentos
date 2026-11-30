@@ -1,0 +1,19 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Procedimento {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  descricao String
+  preco     Decimal  @db.Decimal(10, 2)
+  duracao   Int
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
