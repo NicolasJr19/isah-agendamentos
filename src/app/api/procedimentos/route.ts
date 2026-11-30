@@ -149,3 +149,39 @@ export async function DELETE(request: Request) {
     );
   }
 }
+
+//PATCH - ATIVAR OU DESATIVAR PRCEDIMENTO
+export async function PATCH(request: Request) {
+  try{
+    const body = await request.json()
+
+    if(
+      !Number.isInteger(Number(body.id)) ||
+      Number(body.id) <= 0 ||
+      typeof body.ativo !== "boolean"
+    ){
+      return Response.json(
+        {erro: "Dados inválidos."},
+        {status: 400}
+      )
+    }
+
+    const procedimento = await prisma.procedimento.update({
+      where: {
+        id: Number(body.id),
+      },
+      data: {
+        ativo: body.ativo
+      }
+    })
+
+    return Response.json(procedimento)
+  }catch(error){
+    console.error(error)
+
+    return Response.json(
+      {erro: "Não foi possível atualizar o status do procedimento"},
+      {status: 500}
+    )
+  }
+}
