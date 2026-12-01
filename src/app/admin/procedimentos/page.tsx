@@ -163,6 +163,35 @@ export default function ProcedimentoPage() {
     }
   }
 
+  //ALTERNAR STATUS DO PROCEDIMENTO
+  async function alternarStatus(procedimento: Procedimento){
+    const novoStatus = !procedimento.ativo
+    
+    try{
+      const resposta = await fetch("/api/procedimentos",{
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          id: procedimento.id,
+          ativo: novoStatus,
+        })
+      })
+
+      const resultado = await resposta.json()
+
+      if(!resposta.ok){
+        throw new Error(resultado.erro || "Não foi possível alterar o status.")
+      }
+
+      await carregarProcedimentos()
+    }catch(error){
+      console.error(error)
+      alert("Erro ao alterar o status do procedimento.")
+    }
+  }
+
   return (
     <main className="min-h-screen bg-[#f7f3ee] p-8">
       <div className="mx-auto max-w-6xl">
@@ -240,15 +269,24 @@ export default function ProcedimentoPage() {
                     </td>
 
                     <td className="p-4">
-                      <span
-                        className={`rounded-full px-3 py-1 text-sm ${
-                          procedimento.ativo
-                            ? "bg-green-100 text-green-700"
-                            : "bg-gray-100 text-gray-600"
-                        }`}
-                      >
-                        {procedimento.ativo ? "Ativo" : "Inativo"}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`rounded-full px-3 py-1 text-sm ${
+                              procedimento.ativo
+                               ? "bg-green-100 text-green-700"
+                               : "bg-gray-100 text-gray-600"
+                            }`}
+                        >
+                          {procedimento.ativo ? "Ativo" : "Inativo"}
+                        </span>
+
+                        <button
+                          onClick={() => alternarStatus(procedimento)}
+                          className="text-sm text-[#b69a69] hover:underline"
+                        >
+                          {procedimento.ativo ? "Desativar" : "Ativar"}
+                        </button>
+                      </div>
                     </td>
 
                     <td className="p-4">
