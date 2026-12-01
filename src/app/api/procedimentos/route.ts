@@ -17,10 +17,18 @@ function validarDados(body: any) {
 }
 
 // LISTAR PROCEDIMENTOS
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const somenteAtivos = searchParams.get("ativos") === "true";
+
     const procedimentos = await prisma.procedimento.findMany({
-      orderBy: { createdAt: "desc" },
+      where: somenteAtivos
+        ? { ativo: true }
+        : undefined,
+      orderBy: {
+        nome: "asc",
+      },
     });
 
     return Response.json(
@@ -33,11 +41,33 @@ export async function GET() {
     console.error(error);
 
     return Response.json(
-      { erro: "Erro ao buscar procedimentos." },
+      { erro: "Não foi possível carregar os procedimentos." },
       { status: 500 }
     );
   }
 }
+
+// export async function GET() {
+//   try {
+//     const procedimentos = await prisma.procedimento.findMany({
+//       orderBy: { createdAt: "desc" },
+//     });
+
+//     return Response.json(
+//       procedimentos.map((procedimento) => ({
+//         ...procedimento,
+//         preco: Number(procedimento.preco),
+//       }))
+//     );
+//   } catch (error) {
+//     console.error(error);
+
+//     return Response.json(
+//       { erro: "Erro ao buscar procedimentos." },
+//       { status: 500 }
+//     );
+//   }
+// }
 
 // CADASTRAR PROCEDIMENTO
 export async function POST(request: Request) {
