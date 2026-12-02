@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -8,12 +9,44 @@ datasource db {
 }
 
 model Procedimento {
-  id        Int      @id @default(autoincrement())
-  nome      String
-  descricao String
-  preco     Decimal  @db.Decimal(10, 2)
-  duracao   Int
-  ativo     Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           Int           @id @default(autoincrement())
+  nome         String
+  descricao    String
+  preco        Decimal       @db.Decimal(10, 2)
+  duracao      Int
+  ativo        Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  agendamentos Agendamento[]
+}
+
+model Cliente {
+  id           Int           @id @default(autoincrement())
+  nome         String
+  email        String        @unique
+  telefone     String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  agendamentos Agendamento[]
+}
+
+model Agendamento {
+  id             Int          @id @default(autoincrement())
+  clienteId      Int
+  procedimentoId Int
+  dataHora       DateTime
+  valor          Decimal      @db.Decimal(10, 2)
+  status         String       @default("CONFIRMADO")
+  observacao     String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  cliente        Cliente      @relation(fields: [clienteId], references: [id])
+  procedimento   Procedimento @relation(fields: [procedimentoId], references: [id])
+
+  @@index([clienteId])
+  @@index([procedimentoId])
+  @@index([dataHora])
 }

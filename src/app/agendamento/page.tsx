@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -22,8 +21,9 @@ export default function AgendamentoPage() {
   const [etapa, setEtapa] = useState(1);
 
   // SELEÇÕES DO CLIENTE
-  const [procedimentoSelecionado, setProcedimentoSelecionado] =
-    useState<number | null>(null);
+  const [procedimentoSelecionado, setProcedimentoSelecionado] = useState<
+    number | null
+  >(null);
 
   const [dataSelecionada, setDataSelecionada] = useState("");
   const [horarioSelecionado, setHorarioSelecionado] = useState("");
@@ -43,9 +43,7 @@ export default function AgendamentoPage() {
         setProcedimentos(dados);
       } catch (error) {
         console.error(error);
-        setErro(
-          "Não foi possível carregar os procedimentos. Tente novamente."
-        );
+        setErro("Não foi possível carregar os procedimentos. Tente novamente.");
       } finally {
         setCarregando(false);
       }
@@ -56,7 +54,7 @@ export default function AgendamentoPage() {
 
   // PROCEDIMENTO ESCOLHIDO
   const procedimentoEscolhido = procedimentos.find(
-    (procedimento) => procedimento.id === procedimentoSelecionado
+    (procedimento) => procedimento.id === procedimentoSelecionado,
   );
 
   // FORMATAR DATA LOCAL
@@ -112,19 +110,18 @@ export default function AgendamentoPage() {
   }
 
   // VALIDAR E FINALIZAR SELEÇÃO
-    function finalizarSelecao() {
+  function finalizarSelecao() {
     if (!horarioValido) {
-        alert("Selecione um horário válido.");
-        return;
+      alert("Selecione um horário válido.");
+      return;
     }
 
     setEtapa(4);
-    }
+  }
 
   return (
     <main className="min-h-screen bg-[#f7f3ee] px-6 py-12">
       <div className="mx-auto max-w-5xl">
-
         {/* CABEÇALHO */}
         <header className="mb-10 text-center">
           <p className="mb-2 text-sm uppercase tracking-[0.25em] text-[#b69a69]">
@@ -164,9 +161,7 @@ export default function AgendamentoPage() {
             </h2>
 
             {carregando ? (
-              <p className="text-[#8b7b6d]">
-                Carregando procedimentos...
-              </p>
+              <p className="text-[#8b7b6d]">Carregando procedimentos...</p>
             ) : erro ? (
               <p className="text-red-600">{erro}</p>
             ) : procedimentos.length === 0 ? (
@@ -234,13 +229,12 @@ export default function AgendamentoPage() {
                 </h3>
 
                 <p className="mt-3 text-sm text-[#55483f]">
-                  <strong>Procedimento:</strong>{" "}
-                  {procedimentoEscolhido.nome}
+                  <strong>Procedimento:</strong> {procedimentoEscolhido.nome}
                 </p>
 
                 <p className="mt-2 text-sm text-[#55483f]">
-                  <strong>Duração:</strong>{" "}
-                  {procedimentoEscolhido.duracao} minutos
+                  <strong>Duração:</strong> {procedimentoEscolhido.duracao}{" "}
+                  minutos
                 </p>
 
                 <p className="mt-2 text-sm text-[#55483f]">
@@ -267,9 +261,7 @@ export default function AgendamentoPage() {
         {/* RESUMO NAS PRÓXIMAS ETAPAS */}
         {etapa > 1 && procedimentoEscolhido && (
           <section className="mb-6 rounded-2xl border border-[#e8dccb] bg-white p-5 shadow-sm">
-            <h2 className="font-semibold text-[#55483f]">
-              Seu procedimento
-            </h2>
+            <h2 className="font-semibold text-[#55483f]">Seu procedimento</h2>
 
             <div className="mt-3 flex flex-wrap justify-between gap-3">
               <div>
@@ -331,9 +323,7 @@ export default function AgendamentoPage() {
                   const data = new Date(ano, mes - 1, dia);
 
                   if (data.getDay() === 0) {
-                    alert(
-                      "Não é possível realizar agendamentos aos domingos."
-                    );
+                    alert("Não é possível realizar agendamentos aos domingos.");
 
                     setDataSelecionada("");
                     setHorarioSelecionado("");
@@ -401,9 +391,7 @@ export default function AgendamentoPage() {
                 max="18:00"
                 value={horarioSelecionado}
                 onClick={(e) => e.currentTarget.showPicker()}
-                onChange={(e) =>
-                  setHorarioSelecionado(e.target.value)
-                }
+                onChange={(e) => setHorarioSelecionado(e.target.value)}
                 className="w-full cursor-pointer rounded-lg border border-[#e8dccb] p-3 text-[#55483f] outline-none focus:border-[#b69a69]"
               />
 
@@ -447,71 +435,70 @@ export default function AgendamentoPage() {
 
         {/* ETAPA 4 - REVISÃO */}
         {etapa === 4 && procedimentoEscolhido && (
-        <section className="rounded-2xl bg-white p-8 shadow-sm">
+          <section className="rounded-2xl bg-white p-8 shadow-sm">
             <div className="mb-6 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#f7f3ee] text-3xl text-[#b69a69]">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#f7f3ee] text-3xl text-[#b69a69]">
                 ✓
-            </div>
+              </div>
 
-            <h2 className="text-2xl font-semibold text-[#55483f]">
+              <h2 className="text-2xl font-semibold text-[#55483f]">
                 Confira seu agendamento
-            </h2>
+              </h2>
 
-            <p className="mt-2 text-sm text-[#8b7b6d]">
+              <p className="mt-2 text-sm text-[#8b7b6d]">
                 Revise as informações antes de continuar.
-            </p>
+              </p>
             </div>
 
             <div className="space-y-4 rounded-xl bg-[#f7f3ee] p-5">
-            <div>
+              <div>
                 <p className="text-sm text-[#8b7b6d]">Procedimento</p>
                 <p className="font-semibold text-[#55483f]">
-                {procedimentoEscolhido.nome}
+                  {procedimentoEscolhido.nome}
                 </p>
-            </div>
+              </div>
 
-            <div>
+              <div>
                 <p className="text-sm text-[#8b7b6d]">Data</p>
                 <p className="font-semibold text-[#55483f]">
-                {dataSelecionada.split("-").reverse().join("/")}
+                  {dataSelecionada.split("-").reverse().join("/")}
                 </p>
-            </div>
+              </div>
 
-            <div>
+              <div>
                 <p className="text-sm text-[#8b7b6d]">Horário</p>
                 <p className="font-semibold text-[#55483f]">
-                {horarioSelecionado}
+                  {horarioSelecionado}
                 </p>
-            </div>
+              </div>
 
-            <div>
+              <div>
                 <p className="text-sm text-[#8b7b6d]">Duração</p>
                 <p className="font-semibold text-[#55483f]">
-                {procedimentoEscolhido.duracao} minutos
+                  {procedimentoEscolhido.duracao} minutos
                 </p>
-            </div>
+              </div>
 
-            <div className="border-t border-[#e8dccb] pt-4">
+              <div className="border-t border-[#e8dccb] pt-4">
                 <p className="text-sm text-[#8b7b6d]">Valor</p>
                 <p className="text-xl font-semibold text-[#b69a69]">
-                {procedimentoEscolhido.preco.toLocaleString("pt-BR", {
+                  {procedimentoEscolhido.preco.toLocaleString("pt-BR", {
                     style: "currency",
                     currency: "BRL",
-                })}
+                  })}
                 </p>
-            </div>
+              </div>
             </div>
 
             <button
-            type="button"
-            onClick={() => setEtapa(3)}
-            className="mt-6 w-full rounded-lg border border-[#b69a69] px-5 py-3 font-medium text-[#92764d] hover:bg-[#f7f3ee]"
+              type="button"
+              onClick={() => setEtapa(3)}
+              className="mt-6 w-full rounded-lg border border-[#b69a69] px-5 py-3 font-medium text-[#92764d] hover:bg-[#f7f3ee]"
             >
-            Alterar horário
+              Alterar horário
             </button>
-        </section>
+          </section>
         )}
-
       </div>
     </main>
   );
