@@ -1,5 +1,25 @@
 
 import { prisma } from "@/lib/prisma";
+import { verificarAdmin } from "@/lib/auth/admin";
+
+async function exigirAdmin() {
+  const {autorizado, usuario} =  await verificarAdmin()
+
+  if(!usuario){
+    return Response.json(
+      {erro: "Usuário não autenticado."},
+      {status: 401}
+    )
+  }
+
+  if(!autorizado){
+    return Response.json(
+      {erro: "Acesso não autorizado."},
+      {status: 403}
+    )
+  }
+  return null
+}
 
 function validarDados(body: any) {
   const { nome, descricao, preco, duracao } = body;
@@ -21,6 +41,14 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const somenteAtivos = searchParams.get("ativos") === "true";
+
+    if (!somenteAtivos) {
+      const erroAutorizacao = await exigirAdmin();
+
+      if (erroAutorizacao) {
+        return erroAutorizacao;
+      }
+    }
 
     const procedimentos = await prisma.procedimento.findMany({
       where: somenteAtivos
@@ -72,6 +100,11 @@ export async function GET(request: Request) {
 // CADASTRAR PROCEDIMENTO
 export async function POST(request: Request) {
   try {
+    const erroAutorizacao = await exigirAdmin()
+    if(erroAutorizacao){
+      return erroAutorizacao
+    }
+
     const body = await request.json();
 
     if (!validarDados(body)) {
@@ -110,6 +143,11 @@ export async function POST(request: Request) {
 // EDITAR PROCEDIMENTO
 export async function PUT(request: Request) {
   try {
+    const erroAutorizacao = await exigirAdmin();
+    if (erroAutorizacao) {
+      return erroAutorizacao;
+    }
+
     const body = await request.json();
 
     if (!Number.isInteger(Number(body.id)) || Number(body.id) <= 0) {
@@ -153,6 +191,11 @@ export async function PUT(request: Request) {
 // EXCLUIR PROCEDIMENTO
 export async function DELETE(request: Request) {
   try {
+    const erroAutorizacao = await exigirAdmin();
+    if (erroAutorizacao) {
+      return erroAutorizacao;
+    }
+
     const { searchParams } = new URL(request.url);
     const id = Number(searchParams.get("id"));
 
@@ -183,6 +226,11 @@ export async function DELETE(request: Request) {
 //PATCH - ATIVAR OU DESATIVAR PRCEDIMENTO
 export async function PATCH(request: Request) {
   try{
+    const erroAutorizacao = await exigirAdmin();
+    if (erroAutorizacao) {
+      return erroAutorizacao;
+    }
+
     const body = await request.json()
 
     if(
