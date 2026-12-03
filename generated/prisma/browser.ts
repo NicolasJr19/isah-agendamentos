@@ -22,3 +22,13 @@ export * from './enums';
  * 
  */
 export type Procedimento = Prisma.ProcedimentoModel
+/**
+ * Model Cliente
+ * 
+ */
+export type Cliente = Prisma.ClienteModel
+/**
+ * Model Agendamento
+ * 
+ */
+export type Agendamento = Prisma.AgendamentoModel

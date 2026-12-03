@@ -23,12 +23,12 @@ model Procedimento {
 
 model Cliente {
   id           Int           @id @default(autoincrement())
+  authUserId   String?       @unique
   nome         String
   email        String        @unique
-  telefone     String
+  telefone     String?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
-
   agendamentos Agendamento[]
 }
 
@@ -50,3 +50,4 @@ model Agendamento {
   @@index([procedimentoId])
   @@index([dataHora])
 }
+

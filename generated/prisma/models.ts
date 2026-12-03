@@ -9,4 +9,6 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Procedimento'
+export type * from './models/Cliente'
+export type * from './models/Agendamento'
 export type * from './commonInputTypes'

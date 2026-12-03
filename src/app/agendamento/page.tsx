@@ -27,6 +27,8 @@ export default function AgendamentoPage() {
 
   const [dataSelecionada, setDataSelecionada] = useState("");
   const [horarioSelecionado, setHorarioSelecionado] = useState("");
+  const [dataMinima, setDataMinima] = useState("");
+  const [dataMaxima, setDataMaxima] = useState("");
 
   // CARREGAR PROCEDIMENTOS ATIVOS
   useEffect(() => {
@@ -67,14 +69,20 @@ export default function AgendamentoPage() {
   }
 
   // LIMITES DO CALENDÁRIO
-  const hoje = new Date();
+  // LIMITES DO CALENDÁRIO
+    useEffect(() => {
+        const hoje = new Date();
 
-  const dataMinima = formatarDataLocal(hoje);
+        const minimo = formatarDataLocal(hoje);
 
-  const limiteAgendamento = new Date(hoje);
-  limiteAgendamento.setDate(limiteAgendamento.getDate() + 30);
+        const limiteAgendamento = new Date(hoje);
+        limiteAgendamento.setDate(limiteAgendamento.getDate() + 30);
 
-  const dataMaxima = formatarDataLocal(limiteAgendamento);
+        const maximo = formatarDataLocal(limiteAgendamento);
+
+        setDataMinima(minimo);
+        setDataMaxima(maximo);
+    }, []);
 
   // VALIDAR HORÁRIO
   const horarioValido =
