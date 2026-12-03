@@ -1,13 +1,23 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
-    const router = useRouter()
+    const router = useRouter();
+
+    const [senhaAtualizada, setSenhaAtualizada] = useState(false);
+
+    useEffect(() => {
+      const parametros = new URLSearchParams(window.location.search);
+
+      setSenhaAtualizada(
+        parametros.get("senhaAtualizada") === "true"
+      );
+    }, []);
   
     const [email, setEmail] = useState("")
     const [senha, setSenha] = useState("")
@@ -106,6 +116,15 @@ export default function LoginPage() {
             />
           </div>
 
+          <div className="flex justify-end">
+            <Link
+                href="/recuperar-senha"
+                className="text-sm font-medium text-[#a58959] hover:underline"
+            >
+              Esqueceu sua senha?
+            </Link>
+          </div>
+
           <button
             type="submit"
             disabled={carregando}
@@ -134,6 +153,12 @@ export default function LoginPage() {
         {erro && (
           <p className="mt-4 text-center text-sm text-red-600">
             {erro}
+          </p>
+        )}
+
+        {senhaAtualizada && (
+          <p className="mt-4 text-center text-sm text-green-700">
+            Senha atualizada com sucesso! Entre com sua nova senha.
           </p>
         )}
 
