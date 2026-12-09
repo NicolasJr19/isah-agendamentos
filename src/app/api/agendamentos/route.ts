@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
+import { Prisma } from "../../../../generated/prisma/client"
 
 export async function POST(request:Request) {
     try{
@@ -17,11 +18,234 @@ export async function POST(request:Request) {
                 {status: 401}
             )
         }
+
+        const cliente = await prisma.cliente.findUnique({
+            where: {
+                authUserId: user.id
+            }
+        })
+
+        if(!cliente){
+            return NextResponse.json(
+                {erro: "Cliente não encontrado. Faça o login ou cadastre-se para realizar um agendamento."},
+                {status: 404}
+            )
+        }
+
+        const body = await request.json()
+
+        const procedimentoId = Number(body.procedimentoId)
+        const data = body.data
+        const horario = body.horario
+
+        if(
+            !Number.isInteger(procedimentoId) ||
+            procedimentoId <= 0 ||
+            typeof data !== "string" ||
+            typeof horario !== "string"
+        ){
+            return NextResponse.json(
+                {erro: "Dados do agendamento inválidos."},
+                {status: 400}
+            )
+        }
+
+        const procedimento = await prisma.procedimento.findFirst({
+            where: {
+                id: procedimentoId,
+                ativo: true,
+            }
+        })
+
+        if(!procedimento){
+            return NextResponse.json(
+                {erro: "Procedimento não encontrado ou indisponível."},
+                {status: 404}
+            )
+        }
+
+        // Validar formatado da data
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+            return NextResponse.json(
+                {erro: "Data inválida."},
+                {status: 400}
+            )
+        }
+
+        const [ano,mes,dia] = data.split("-").map(Number)
+        const dataValidada = new Date(Date.UTC(ano, mes -1, dia))
+
+        if(
+            dataValidada.getUTCFullYear() !== ano ||
+            dataValidada.getUTCMonth() !== mes -1 ||
+            dataValidada.getUTCDate() !== dia
+        ){
+            return NextResponse.json(
+                {erro: "Data inválida."},
+                {status:400}
+            )
+        }
+
+        //validar período permitido para agendamento
+        const partesHoje = new Intl.DateTimeFormat("en-CA",{
+            timeZone: "America/Sao_Paulo",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).formatToParts(new Date())
+
+        const anoHoje = Number(partesHoje.find(p => p.type === "year")?.value)
+        const mesHoje = Number(partesHoje.find(p => p.type === "month")?.value)
+        const diaHoje = Number(partesHoje.find(p => p.type === "day")?.value)
+
+        const hoje = Date.UTC(anoHoje, mesHoje - 1, diaHoje)
+        const dataEscolhida = Date.UTC(ano, mes - 1, dia)
+        const limite = hoje + 30 * 24 * 60 * 60 * 1000
+
+        if(dataEscolhida < hoje || dataEscolhida > limite){
+            return NextResponse.json(
+                {erro: "Escolha uma data entre hoje e os próximos 30 dias."},
+                {status: 400}
+            )
+        }
+
+        //Impedir agendamentos aos domingos
+        if(dataValidada.getUTCDay() === 0){
+            return NextResponse.json(
+                {erro: "Não realizamos agendamentos aos domingos."},
+                {status: 400}
+            )
+        }
+
+        //Validar formato do horário
+        if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(horario)){
+            return NextResponse.json(
+                {erro: "Horário inválido."},
+                {status:400} 
+            )
+        }
+
+        //Validar horário de funcionamento
+        const [hora, minuto] = horario.split(":").map(Number)
+
+        const inicio = hora * 60 + minuto
+
+        const dataHoraInicio = new Date(
+            `${data}T${horario}:00-03:00`
+        )
+
+        const dataHoraFim = new Date(
+            dataHoraInicio.getTime() + procedimento.duracao * 60 *1000
+        )
+
+        //Impedir agendamentos em horários que já passaram
+        if(dataHoraInicio <= new Date()){
+            return NextResponse.json(
+                {erro: "Não é possível agendar para um horário que já passou."},
+                {status: 400}
+            )
+        }
+
+        if (inicio < 8 * 60 || inicio > 18 * 60) {
+            return NextResponse.json(
+                { erro: "O horário de início deve estar entre 08h e 18h." },
+                { status: 400 }
+            );
+
+        }
+
+        //definir inicio do dia selcionado
+        const inicioDoDia = new Date (`${data}T00:00:00-03:00`)
+
+        // Verificar conflitos e salvar dentro de uma transação
+        const agendamento = await prisma.$transaction(
+            async (tx) => {
+                const agendamentosExistentes = await tx.agendamento.findMany({
+                    where: {
+                        dataHora: {
+                            gte: inicioDoDia,
+                            lt: dataHoraFim,
+                        },
+                        status: {
+                            not: "CANCELADO",
+                        },
+                    },
+                    include: {
+                        procedimento: {
+                            select: {
+                                duracao: true,
+                            },
+                        },
+                    },
+                });
+
+                const existeConflito = agendamentosExistentes.some((item) => {
+                    const inicioExistente = item.dataHora;
+
+                    const fimExistente = new Date(
+                        inicioExistente.getTime() +
+                        item.procedimento.duracao * 60 * 1000
+                    );
+
+                    return (
+                        dataHoraInicio < fimExistente &&
+                        dataHoraFim > inicioExistente
+                    );
+                });
+
+                if (existeConflito) {
+                    return null;
+                }
+
+                return await tx.agendamento.create({
+                    data: {
+                        clienteId: cliente.id,
+                        procedimentoId: procedimento.id,
+                        dataHora: dataHoraInicio,
+                        valor: procedimento.preco,
+                        status: "CONFIRMADO",
+                    },
+                });
+            },
+            {
+                isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+            }
+        );
+
+        // Impedir agendamento em horário ocupado
+        if (!agendamento) {
+            return NextResponse.json(
+                { erro: "Este horário não está mais disponível. Escolha outro horário." },
+                { status: 409 }
+            );
+        }
+
+        // Retornar confirmação
+        return NextResponse.json(
+            {
+                mensagem: "Agendamento realizado com sucesso!",
+                agendamento,
+            },
+            { status: 201 }
+        );
+
     }catch(error){
         console.error("Erro ao iniciar agendamento:",error)
 
+        if(
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            error.code === "P2034"
+        ){
+            return NextResponse.json(
+                {
+                    erro: "Este horário acabou de ser reservado. Escolha outro horário."
+                },
+                {status: 409}
+            )
+        }
+
         return NextResponse.json(
-            {erro: "Não foi possível inciar o agendamento."},
+            {erro: "Não foi possível realizar o agendamento."},
             {status: 500}
         )
     }

@@ -29,6 +29,9 @@ export default function AgendamentoPage() {
   const [horarioSelecionado, setHorarioSelecionado] = useState("");
   const [dataMinima, setDataMinima] = useState("");
   const [dataMaxima, setDataMaxima] = useState("");
+  const [ salvando, setSalvando] = useState(false)
+  const [erroAgendamento, setErroAgendamento] = useState("")
+  const [agendamentoConcluido, setAgendamentoConcluido] = useState(false)
 
   // CARREGAR PROCEDIMENTOS ATIVOS
   useEffect(() => {
@@ -69,7 +72,6 @@ export default function AgendamentoPage() {
   }
 
   // LIMITES DO CALENDÁRIO
-  // LIMITES DO CALENDÁRIO
     useEffect(() => {
         const hoje = new Date();
 
@@ -86,16 +88,14 @@ export default function AgendamentoPage() {
 
   // VALIDAR HORÁRIO
   const horarioValido =
-    horarioSelecionado !== "" &&
-    procedimentoEscolhido !== undefined &&
-    (() => {
-      const [hora, minuto] = horarioSelecionado.split(":").map(Number);
+  horarioSelecionado !== "" &&
+  procedimentoEscolhido !== undefined &&
+  (() => {
+    const [hora, minuto] = horarioSelecionado.split(":").map(Number);
+    const inicio = hora * 60 + minuto;
 
-      const inicio = hora * 60 + minuto;
-      const fim = inicio + procedimentoEscolhido.duracao;
-
-      return inicio >= 8 * 60 && fim <= 18 * 60;
-    })();
+    return inicio >= 8 * 60 && inicio <= 18 * 60;
+  })();
 
   // AVANÇAR PARA A ETAPA 2
   function continuarParaData() {
@@ -125,6 +125,51 @@ export default function AgendamentoPage() {
     }
 
     setEtapa(4);
+  }
+
+  async function confirmarAgendamento() {
+    if(salvando || agendamentoConcluido) return
+
+    if(!procedimentoEscolhido || !dataSelecionada || !horarioSelecionado){
+      setErroAgendamento("Confirma o procedimento, a data e o horário.")
+      return
+    }
+
+    setSalvando(true)
+    setErroAgendamento("")
+
+    try{
+      const resposta = await fetch("/api/agendamentos", {
+        method: "POST",
+        headers:{
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          procedimentoId: procedimentoEscolhido.id,
+          data: dataSelecionada,
+          horario: horarioSelecionado
+        })
+      })
+
+      const dados = await resposta.json()
+
+      if(!resposta.ok){
+        setErroAgendamento(
+          dados.erro || "Não foi possível realizar o agendamento."
+        )
+        return
+      }
+      
+      setAgendamentoConcluido(true)
+
+    }catch(error){
+      console.error("Erro ao confirmar agendamento:", error)
+      setErroAgendamento(
+        "Não foi possível conectar ao servidor. Tente novamente."
+      )
+    }finally{
+      setSalvando(false)
+    }
   }
 
   return (
@@ -416,7 +461,7 @@ export default function AgendamentoPage() {
               >
                 {horarioValido
                   ? "Horário dentro do período de funcionamento."
-                  : "Esse horário ultrapassa o período de funcionamento."}
+                  : "O horário de início deve estar entre 08h e 18h."}
               </p>
             )}
 
@@ -441,70 +486,120 @@ export default function AgendamentoPage() {
           </section>
         )}
 
-        {/* ETAPA 4 - REVISÃO */}
+        {/* ETAPA 4 - REVISÃO E CONFIRMAÇÃO */}
         {etapa === 4 && procedimentoEscolhido && (
           <section className="rounded-2xl bg-white p-8 shadow-sm">
-            <div className="mb-6 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#f7f3ee] text-3xl text-[#b69a69]">
-                ✓
-              </div>
+            {agendamentoConcluido ? (
+              <div className="py-6 text-center">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-50 text-3xl text-green-600">
+                  ✓
+                </div>
 
-              <h2 className="text-2xl font-semibold text-[#55483f]">
-                Confira seu agendamento
-              </h2>
+                <h2 className="text-2xl font-semibold text-[#55483f]">
+                  Agendamento confirmado!
+                </h2>
 
-              <p className="mt-2 text-sm text-[#8b7b6d]">
-                Revise as informações antes de continuar.
-              </p>
-            </div>
-
-            <div className="space-y-4 rounded-xl bg-[#f7f3ee] p-5">
-              <div>
-                <p className="text-sm text-[#8b7b6d]">Procedimento</p>
-                <p className="font-semibold text-[#55483f]">
-                  {procedimentoEscolhido.nome}
+                <p className="mt-2 text-sm text-[#8b7b6d]">
+                  Seu horário foi reservado com sucesso. Estamos aguardando você!
                 </p>
-              </div>
 
-              <div>
-                <p className="text-sm text-[#8b7b6d]">Data</p>
-                <p className="font-semibold text-[#55483f]">
-                  {dataSelecionada.split("-").reverse().join("/")}
-                </p>
-              </div>
+                <div className="mt-6 rounded-xl bg-[#f7f3ee] p-5 text-left">
+                  <p className="text-sm text-[#8b7b6d]">Procedimento</p>
+                  <p className="font-semibold text-[#55483f]">
+                    {procedimentoEscolhido.nome}
+                  </p>
 
-              <div>
-                <p className="text-sm text-[#8b7b6d]">Horário</p>
-                <p className="font-semibold text-[#55483f]">
-                  {horarioSelecionado}
-                </p>
-              </div>
+                  <p className="mt-4 text-sm text-[#8b7b6d]">Data</p>
+                  <p className="font-semibold text-[#55483f]">
+                    {dataSelecionada.split("-").reverse().join("/")}
+                  </p>
 
-              <div>
-                <p className="text-sm text-[#8b7b6d]">Duração</p>
-                <p className="font-semibold text-[#55483f]">
-                  {procedimentoEscolhido.duracao} minutos
-                </p>
+                  <p className="mt-4 text-sm text-[#8b7b6d]">Horário</p>
+                  <p className="font-semibold text-[#55483f]">
+                    {horarioSelecionado}
+                  </p>
+                </div>
               </div>
+            ) : (
+              <>
+                <div className="mb-6 text-center">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#f7f3ee] text-3xl text-[#b69a69]">
+                    ✓
+                  </div>
 
-              <div className="border-t border-[#e8dccb] pt-4">
-                <p className="text-sm text-[#8b7b6d]">Valor</p>
-                <p className="text-xl font-semibold text-[#b69a69]">
-                  {procedimentoEscolhido.preco.toLocaleString("pt-BR", {
-                    style: "currency",
-                    currency: "BRL",
-                  })}
-                </p>
-              </div>
-            </div>
+                  <h2 className="text-2xl font-semibold text-[#55483f]">
+                    Confira seu agendamento
+                  </h2>
 
-            <button
-              type="button"
-              onClick={() => setEtapa(3)}
-              className="mt-6 w-full rounded-lg border border-[#b69a69] px-5 py-3 font-medium text-[#92764d] hover:bg-[#f7f3ee]"
-            >
-              Alterar horário
-            </button>
+                  <p className="mt-2 text-sm text-[#8b7b6d]">
+                    Revise as informações antes de continuar.
+                  </p>
+                </div>
+
+                <div className="space-y-4 rounded-xl bg-[#f7f3ee] p-5">
+                  <div>
+                    <p className="text-sm text-[#8b7b6d]">Procedimento</p>
+                    <p className="font-semibold text-[#55483f]">
+                      {procedimentoEscolhido.nome}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-sm text-[#8b7b6d]">Data</p>
+                    <p className="font-semibold text-[#55483f]">
+                      {dataSelecionada.split("-").reverse().join("/")}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-sm text-[#8b7b6d]">Horário</p>
+                    <p className="font-semibold text-[#55483f]">
+                      {horarioSelecionado}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-sm text-[#8b7b6d]">Duração</p>
+                    <p className="font-semibold text-[#55483f]">
+                      {procedimentoEscolhido.duracao} minutos
+                    </p>
+                  </div>
+
+                  <div className="border-t border-[#e8dccb] pt-4">
+                    <p className="text-sm text-[#8b7b6d]">Valor</p>
+                    <p className="text-xl font-semibold text-[#b69a69]">
+                      {procedimentoEscolhido.preco.toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      })}
+                    </p>
+                  </div>
+                </div>
+
+                {erroAgendamento && (
+                  <p role="alert" className="mt-4 text-sm text-red-600">
+                    {erroAgendamento}
+                  </p>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setEtapa(3)}
+                  className="mt-6 w-full rounded-lg border border-[#b69a69] px-5 py-3 font-medium text-[#92764d] hover:bg-[#f7f3ee]"
+                >
+                  Alterar horário
+                </button>
+
+                <button
+                  type="button"
+                  onClick={confirmarAgendamento}
+                  disabled={salvando}
+                  className="mt-3 w-full rounded-lg bg-[#b69a69] px-6 py-3 text-white transition hover:bg-[#a58a5d] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {salvando ? "Confirmando..." : "Confirmar agendamento"}
+                </button>
+              </>
+            )}
           </section>
         )}
       </div>
