@@ -65,6 +65,108 @@ export async function GET() {
     }
 }
 
+//Edita valor
+
+export async function PATCH(request: Request) {
+    try {
+        const erroAutorizacao = await exigirAdmin();
+
+        if (erroAutorizacao) {
+            return erroAutorizacao;
+        }
+
+        const body = await request.json();
+
+        const id = Number(body.id);
+
+        if (!Number.isInteger(id) || id <= 0) {
+            return NextResponse.json(
+                { erro: "ID do agendamento inválido." },
+                { status: 400 }
+            );
+        }
+
+        const dadosAtualizacao: {
+            valor?: number;
+            status?: string;
+        } = {};
+
+        // Validação do valor
+        if (body.valor !== undefined) {
+            const valor = Number(body.valor);
+
+            if (
+                body.valor === "" ||
+                !Number.isFinite(valor) ||
+                valor < 0 ||
+                !/^\d+(\.\d{1,2})?$/.test(String(body.valor))
+            ) {
+                return NextResponse.json(
+                    { erro: "Valor informado inválido." },
+                    { status: 400 }
+                );
+            }
+
+            dadosAtualizacao.valor = valor;
+        }
+
+        // Validação do status
+        if (body.status !== undefined) {
+            const statusPermitidos = [
+                "CONFIRMADO",
+                "CONCLUIDO",
+                "CANCELADO",
+            ];
+
+            if (!statusPermitidos.includes(body.status)) {
+                return NextResponse.json(
+                    { erro: "Status informado inválido." },
+                    { status: 400 }
+                );
+            }
+
+            dadosAtualizacao.status = body.status;
+        }
+
+        if (Object.keys(dadosAtualizacao).length === 0) {
+            return NextResponse.json(
+                { erro: "Nenhuma informação para atualizar." },
+                { status: 400 }
+            );
+        }
+
+        const agendamentoExistente = await prisma.agendamento.findUnique({
+            where: { id },
+        });
+
+        if (!agendamentoExistente) {
+            return NextResponse.json(
+                { erro: "Agendamento não encontrado." },
+                { status: 404 }
+            );
+        }
+
+        const agendamentoAtualizado = await prisma.agendamento.update({
+            where: { id },
+            data: dadosAtualizacao,
+        });
+
+        return NextResponse.json({
+            mensagem: "Agendamento atualizado com sucesso!",
+            agendamento: agendamentoAtualizado,
+        });
+
+    } catch (error) {
+        console.error("Erro ao atualizar agendamento:", error);
+
+        return NextResponse.json(
+            { erro: "Não foi possível atualizar o agendamento." },
+            { status: 500 }
+        );
+    }
+}
+
+
 export async function POST(request:Request) {
     try{
         const supabase = await createClient()

@@ -5,7 +5,7 @@ import { CalendarDays, Clock, User, Scissors } from "lucide-react"
 
 interface Agendamento {
     id: number
-    clientId: number
+    clienteId: number
     procedimentoId: number
     dataHora: string
     valor: number
@@ -27,8 +27,15 @@ export default function AgendamentosPage(){
     const [agendamentos, setAgendamentos] = useState<Agendamento[]>([])
     const [carregando, setCarregando] = useState(true)
     const [erro, setErro] = useState("")
+
     const [filtroStatus, setFiltroStatus] = useState("TODOS")
     const [filtroData, setFiltroData] = useState("")
+
+    const [agendamentoEditando, setAgendamentoEditando] = useState<number |null>(null)
+    const [novoValor, setNovoValor] = useState("")
+    const [salvandoValor, setSalvandoValor] = useState(false)
+    const [erroValor, setErroValor] = useState("")
+
 
     const carregarAgendamentos = useCallback(async () => {
         try{
@@ -52,6 +59,93 @@ export default function AgendamentosPage(){
     useEffect(() => {
         carregarAgendamentos()
     },[carregarAgendamentos])
+
+    async function salvarValorAgendamento() {
+        if(agendamentoEditando === null) return
+
+        try{
+            setSalvandoValor(true)
+            setErroValor("")
+
+            const resposta = await fetch("/api/agendamentos",{
+                method: "PATCH",
+                headers:{
+                    "Content-Type" : "application/json"
+                },
+                body: JSON.stringify({
+                    id: agendamentoEditando,
+                    valor: Number(novoValor)
+                })
+            })
+
+            const dados = await resposta.json()
+
+            if(!resposta.ok){
+                throw new Error(dados.erro || "Não foi possível atualizar o valor.")
+            }
+
+            await carregarAgendamentos()
+
+            setAgendamentoEditando(null)
+            setNovoValor("")
+
+        }catch(error){
+            console.error("Erro ao atualizar valor",error)
+
+            setErroValor(
+                error instanceof Error
+                    ? error.message
+                    : "Erro ao atualizar o valor"
+            )
+        }finally{
+            setSalvandoValor(false)
+        }
+    }
+
+    
+    async function atualizarStatusAgendamento(
+        id: number,
+        status: string
+    ) {
+        try {
+            const resposta = await fetch("/api/agendamentos", {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    id,
+                    status,
+                }),
+            });
+
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+                throw new Error(
+                    dados.erro || "Não foi possível atualizar o status."
+                );
+            }
+
+            setAgendamentos((anteriores) =>
+                anteriores.map((agendamento) =>
+                    agendamento.id === id
+                        ? { ...agendamento, status }
+                        : agendamento
+                )
+            );
+
+        } catch (error) {
+            console.error("Erro ao atualizar status:", error);
+
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : "Erro ao atualizar o status."
+            );
+        }
+    }
+
 
     function formatarData(dataHora: string){
         return new Date(dataHora).toLocaleDateString("pt-BR",{
@@ -222,17 +316,120 @@ export default function AgendamentosPage(){
                                                     </td>
 
                                                     <td className="px-6 py-4">
-                                                        {formatarValor(agendamento.valor)}
+                                                        <div className="flex flex-col items-start gap-2">
+                                                            <span>{formatarValor(agendamento.valor)}</span>
+
+                                                            <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setAgendamentoEditando(agendamento.id);
+                                                                setNovoValor(String(agendamento.valor));
+                                                                setErroValor("");
+                                                            }}
+                                                            className="text-xs font-medium text-[#b69a69] hover:text-[#92764d]"
+                                                            >
+                                                            Editar valor
+                                                            </button>
+                                                        </div>
                                                     </td>
 
                                                     <td className="px-6 py-4">
-                                                        {agendamento.status}
+                                                        <div className="flex flex-col items-start gap-2">
+                                                            <span
+                                                                className={`rounded-full px-3 py-1 text-xs font-medium ${
+                                                                    agendamento.status === "CONFIRMADO"
+                                                                        ? "bg-blue-100 text-blue-700"
+                                                                        : agendamento.status === "CONCLUIDO"
+                                                                        ? "bg-green-100 text-green-700"
+                                                                        : "bg-red-100 text-red-700"
+                                                                }`}
+                                                            >
+                                                                {agendamento.status === "CONCLUIDO"
+                                                                    ? "Concluído"
+                                                                    : agendamento.status === "CANCELADO"
+                                                                    ? "Cancelado"
+                                                                    : "Confirmado"}
+                                                            </span>
+
+                                                            <select
+                                                                value={agendamento.status}
+                                                                onChange={(e) =>
+                                                                    atualizarStatusAgendamento(
+                                                                        agendamento.id,
+                                                                        e.target.value
+                                                                    )
+                                                                }
+                                                                className="rounded-lg border border-[#d8cec2] bg-white px-2 py-1 text-xs outline-none focus:border-[#b69a69]"
+                                                            >
+                                                                <option value="CONFIRMADO">Confirmado</option>
+                                                                <option value="CONCLUIDO">Concluído</option>
+                                                                <option value="CANCELADO">Cancelado</option>
+                                                            </select>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                         ))
                                     )}
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+                )}
+
+                {agendamentoEditando !== null &&(
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+                        <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+                            <h2 className="text-xl font-semi text-[#55483f]">
+                                Alterar valor do agendamento
+                            </h2>
+                            <p className="mt-2 text-sm text-[#8b7b6d]">
+                                Informe o valor final do atendimento.
+                            </p>
+
+                            <div className="mt-5">
+                                <label htmlFor="novoValor" className="mb-2 block text-sm font-medium text-[#55483f]">
+                                    Novo Valor(R$)
+                                </label>
+                                <input 
+                                    id="novoValor"
+                                    type="number" 
+                                    min="0"
+                                    step="0.01"
+                                    required
+                                    value={novoValor}
+                                    onChange={(e) => setNovoValor(e.target.value)}
+                                    className="w-full rounded-lg border border-[#d8cec2] px-4 py-3 outline-none focus:border-[#b69a69]"
+                                />
+                            </div>
+
+                            {erroValor && (
+                                <p className="mt-3 text-sm text-red-600">
+                                    {erroValor}
+                                </p>
+                            )}
+
+                            <div className="mt-6 flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setAgendamentoEditando(null)
+                                        setNovoValor("")
+                                        setErroValor("")
+                                    }}
+                                    disabled={salvandoValor}
+                                    className="rounded-lg border border-[#d8cec2] px-4 py-2 text-sm text-[#55483f] hover:bg-[#f7f3ee]"
+                                >
+                                    Cancelar
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={salvarValorAgendamento}
+                                    disabled={salvandoValor || novoValor.trim() === ""}
+                                    className="rounded-lg bg-[#b69a69] px-4 py-2 text-sm font-medium text-white hover:bg-[#a4895c] disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {salvandoValor ? "Salvando..." : "Salvar valor"}
+                                </button>
+                            </div>
                         </div>
                     </div>
                 )}
