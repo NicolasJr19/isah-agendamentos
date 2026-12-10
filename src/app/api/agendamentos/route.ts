@@ -2,6 +2,68 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 import { Prisma } from "../../../../generated/prisma/client"
+import { verificarAdmin } from "@/lib/auth/admin";
+
+async function exigirAdmin(){
+    const {autorizado, usuario} = await verificarAdmin()
+
+    if(!usuario){
+        return NextResponse.json(
+            {erro: "Usuário não autenticado."},
+            {status: 401}
+        )
+    }
+
+    if(!autorizado){
+        return NextResponse.json(
+            {erro: "Usuário não autenticado."},
+            {status: 403}
+        )
+    }
+
+    return null
+}
+
+export async function GET() {
+    try{
+        const erroAutorizacao = await exigirAdmin()
+
+        if(erroAutorizacao){
+            return erroAutorizacao
+        }
+
+        const agendamentos = await prisma.agendamento.findMany({
+            include:{
+                cliente:{
+                    select:{
+                        id: true,
+                        nome: true,
+                        email: true,
+                        telefone: true,
+                    }
+                },
+                procedimento:{
+                    select:{
+                        id:true,
+                        nome: true,
+                        duracao: true
+                    }
+                }
+            },
+            orderBy:{
+                dataHora: "asc"
+            }
+        })
+        return NextResponse.json(agendamentos)
+    }catch(error){
+        console.error("Erro ao buscar agendamentos:", error)
+
+        return NextResponse.json(
+            {erro: "Não foi possível consultar os agendamentos."},
+            {status: 500}
+        )
+    }
+}
 
 export async function POST(request:Request) {
     try{
