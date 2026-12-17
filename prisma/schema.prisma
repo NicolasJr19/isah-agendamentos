@@ -33,15 +33,18 @@ model Cliente {
 }
 
 model Agendamento {
-  id             Int          @id @default(autoincrement())
-  clienteId      Int
-  procedimentoId Int
-  dataHora       DateTime
-  valor          Decimal      @db.Decimal(10, 2)
-  status         String       @default("CONFIRMADO")
-  observacao     String?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  id              Int          @id @default(autoincrement())
+  clienteId       Int
+  procedimentoId  Int
+  dataHora        DateTime
+  valor           Decimal      @db.Decimal(10, 2)
+  status          String    @default("CONFIRMADO")
+  statusPagamento String    @default("PENDENTE")
+  formaPagamento  String?
+  dataPagamento   DateTime?
+  observacao      String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
   cliente        Cliente      @relation(fields: [clienteId], references: [id])
   procedimento   Procedimento @relation(fields: [procedimentoId], references: [id])

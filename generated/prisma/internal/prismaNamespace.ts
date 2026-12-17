@@ -714,6 +714,9 @@ export const AgendamentoScalarFieldEnum = {
   dataHora: 'dataHora',
   valor: 'valor',
   status: 'status',
+  statusPagamento: 'statusPagamento',
+  formaPagamento: 'formaPagamento',
+  dataPagamento: 'dataPagamento',
   observacao: 'observacao',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

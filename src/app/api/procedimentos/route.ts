@@ -75,28 +75,6 @@ export async function GET(request: Request) {
   }
 }
 
-// export async function GET() {
-//   try {
-//     const procedimentos = await prisma.procedimento.findMany({
-//       orderBy: { createdAt: "desc" },
-//     });
-
-//     return Response.json(
-//       procedimentos.map((procedimento) => ({
-//         ...procedimento,
-//         preco: Number(procedimento.preco),
-//       }))
-//     );
-//   } catch (error) {
-//     console.error(error);
-
-//     return Response.json(
-//       { erro: "Erro ao buscar procedimentos." },
-//       { status: 500 }
-//     );
-//   }
-// }
-
 // CADASTRAR PROCEDIMENTO
 export async function POST(request: Request) {
   try {
@@ -206,9 +184,35 @@ export async function DELETE(request: Request) {
       );
     }
 
+    //Verifica se o procedimento existe
+    const procedimento = await prisma.procedimento.findUnique({
+      where: {id}
+    })
+
+    if(!procedimento){
+      return Response.json(
+        {erro: "Procedimento não encontrado."},
+        {status: 404}
+      )
+    }
+
+    //Verifica se existem agendamentos vinculados
+    const agendamentosVinculados = await prisma.agendamento.count({
+      where: {procedimentoId: id}
+    })
+
+    if(agendamentosVinculados > 0){
+      return Response.json(
+        {
+          erro: "Este procedimento possui agendamentos vinculados e não pode ser excluído. Você pode desativá-lo."
+        },
+        {status: 409}
+      )
+    }
+
     await prisma.procedimento.delete({
-      where: { id },
-    });
+      where: {id}
+    })
 
     return Response.json({
       mensagem: "Procedimento excluído com sucesso.",

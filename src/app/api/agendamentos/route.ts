@@ -65,8 +65,7 @@ export async function GET() {
     }
 }
 
-//Edita valor
-
+// Edita valor, status e pagamento
 export async function PATCH(request: Request) {
     try {
         const erroAutorizacao = await exigirAdmin();
@@ -76,9 +75,9 @@ export async function PATCH(request: Request) {
         }
 
         const body = await request.json();
-
         const id = Number(body.id);
 
+        // Validação do ID
         if (!Number.isInteger(id) || id <= 0) {
             return NextResponse.json(
                 { erro: "ID do agendamento inválido." },
@@ -86,9 +85,25 @@ export async function PATCH(request: Request) {
             );
         }
 
+        // Busca o agendamento existente
+        const agendamentoExistente = await prisma.agendamento.findUnique({
+            where: { id }
+        });
+
+        if (!agendamentoExistente) {
+            return NextResponse.json(
+                { erro: "Agendamento não encontrado." },
+                { status: 404 }
+            );
+        }
+
+        // Dados que serão atualizados
         const dadosAtualizacao: {
             valor?: number;
             status?: string;
+            statusPagamento?: string;
+            formaPagamento?: string | null;
+            dataPagamento?: Date | null;
         } = {};
 
         // Validação do valor
@@ -110,12 +125,12 @@ export async function PATCH(request: Request) {
             dadosAtualizacao.valor = valor;
         }
 
-        // Validação do status
+        // Validação do status do agendamento
         if (body.status !== undefined) {
             const statusPermitidos = [
                 "CONFIRMADO",
                 "CONCLUIDO",
-                "CANCELADO",
+                "CANCELADO"
             ];
 
             if (!statusPermitidos.includes(body.status)) {
@@ -128,6 +143,72 @@ export async function PATCH(request: Request) {
             dadosAtualizacao.status = body.status;
         }
 
+        // Validação do pagamento
+        if (body.statusPagamento !== undefined) {
+            const statusPagamentoPermitidos = [
+                "PENDENTE",
+                "PAGO",
+                "NAO_RECEBIDO"
+            ];
+
+            if (!statusPagamentoPermitidos.includes(body.statusPagamento)) {
+                return NextResponse.json(
+                    { erro: "Status de pagamento inválido." },
+                    { status: 400 }
+                );
+            }
+
+            dadosAtualizacao.statusPagamento = body.statusPagamento;
+
+            if (body.statusPagamento === "PAGO") {
+                const formasPagamentoPermitidas = [
+                    "PIX",
+                    "DINHEIRO",
+                    "CARTAO",
+                    "OUTRO"
+                ];
+
+                if (!formasPagamentoPermitidas.includes(body.formaPagamento)) {
+                    return NextResponse.json(
+                        { erro: "Informe uma forma de pagamento válida." },
+                        { status: 400 }
+                    );
+                }
+
+                dadosAtualizacao.formaPagamento = body.formaPagamento;
+
+                // Preserva a data original ao alterar a forma de pagamento
+                dadosAtualizacao.dataPagamento =
+                    agendamentoExistente.statusPagamento === "PAGO"
+                        ? agendamentoExistente.dataPagamento
+                        : new Date();
+
+            } else {
+                // Limpa os dados quando não existe pagamento recebido
+                dadosAtualizacao.formaPagamento = null;
+                dadosAtualizacao.dataPagamento = null;
+            }
+        }
+
+        // Cancelamento sempre prevalece sobre o status de pagamento
+        if (body.status === "CANCELADO") {
+            dadosAtualizacao.statusPagamento = "NAO_RECEBIDO";
+            dadosAtualizacao.formaPagamento = null;
+            dadosAtualizacao.dataPagamento = null;
+        }
+
+        // Ao concluir um agendamento cancelado, volta para pendente
+        // Ao reativar um agendamento cancelado, volta para pendente
+        if (
+            agendamentoExistente.status === "CANCELADO" &&
+            (body.status === "CONCLUIDO" || body.status === "CONFIRMADO")
+        ) {
+            dadosAtualizacao.statusPagamento = "PENDENTE";
+            dadosAtualizacao.formaPagamento = null;
+            dadosAtualizacao.dataPagamento = null;
+        }
+
+        // Verifica se existe alguma informação para atualizar
         if (Object.keys(dadosAtualizacao).length === 0) {
             return NextResponse.json(
                 { erro: "Nenhuma informação para atualizar." },
@@ -135,25 +216,15 @@ export async function PATCH(request: Request) {
             );
         }
 
-        const agendamentoExistente = await prisma.agendamento.findUnique({
-            where: { id },
-        });
-
-        if (!agendamentoExistente) {
-            return NextResponse.json(
-                { erro: "Agendamento não encontrado." },
-                { status: 404 }
-            );
-        }
-
+        // Atualiza o agendamento no banco de dados
         const agendamentoAtualizado = await prisma.agendamento.update({
             where: { id },
-            data: dadosAtualizacao,
+            data: dadosAtualizacao
         });
 
         return NextResponse.json({
-            mensagem: "Agendamento atualizado com sucesso!",
-            agendamento: agendamentoAtualizado,
+            mensagem: "Agendamento atualizado com sucesso.",
+            agendamento: agendamentoAtualizado
         });
 
     } catch (error) {
@@ -165,6 +236,7 @@ export async function PATCH(request: Request) {
         );
     }
 }
+
 
 
 export async function POST(request:Request) {

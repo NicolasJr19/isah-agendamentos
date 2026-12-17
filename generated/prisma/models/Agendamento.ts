@@ -47,6 +47,9 @@ export type AgendamentoMinAggregateOutputType = {
   dataHora: Date | null
   valor: runtime.Decimal | null
   status: string | null
+  statusPagamento: string | null
+  formaPagamento: string | null
+  dataPagamento: Date | null
   observacao: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -59,6 +62,9 @@ export type AgendamentoMaxAggregateOutputType = {
   dataHora: Date | null
   valor: runtime.Decimal | null
   status: string | null
+  statusPagamento: string | null
+  formaPagamento: string | null
+  dataPagamento: Date | null
   observacao: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -71,6 +77,9 @@ export type AgendamentoCountAggregateOutputType = {
   dataHora: number
   valor: number
   status: number
+  statusPagamento: number
+  formaPagamento: number
+  dataPagamento: number
   observacao: number
   createdAt: number
   updatedAt: number
@@ -99,6 +108,9 @@ export type AgendamentoMinAggregateInputType = {
   dataHora?: true
   valor?: true
   status?: true
+  statusPagamento?: true
+  formaPagamento?: true
+  dataPagamento?: true
   observacao?: true
   createdAt?: true
   updatedAt?: true
@@ -111,6 +123,9 @@ export type AgendamentoMaxAggregateInputType = {
   dataHora?: true
   valor?: true
   status?: true
+  statusPagamento?: true
+  formaPagamento?: true
+  dataPagamento?: true
   observacao?: true
   createdAt?: true
   updatedAt?: true
@@ -123,6 +138,9 @@ export type AgendamentoCountAggregateInputType = {
   dataHora?: true
   valor?: true
   status?: true
+  statusPagamento?: true
+  formaPagamento?: true
+  dataPagamento?: true
   observacao?: true
   createdAt?: true
   updatedAt?: true
@@ -222,6 +240,9 @@ export type AgendamentoGroupByOutputType = {
   dataHora: Date
   valor: runtime.Decimal
   status: string
+  statusPagamento: string
+  formaPagamento: string | null
+  dataPagamento: Date | null
   observacao: string | null
   createdAt: Date
   updatedAt: Date
@@ -257,6 +278,9 @@ export type AgendamentoWhereInput = {
   dataHora?: Prisma.DateTimeFilter<"Agendamento"> | Date | string
   valor?: Prisma.DecimalFilter<"Agendamento"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFilter<"Agendamento"> | string
+  statusPagamento?: Prisma.StringFilter<"Agendamento"> | string
+  formaPagamento?: Prisma.StringNullableFilter<"Agendamento"> | string | null
+  dataPagamento?: Prisma.DateTimeNullableFilter<"Agendamento"> | Date | string | null
   observacao?: Prisma.StringNullableFilter<"Agendamento"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Agendamento"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Agendamento"> | Date | string
@@ -271,6 +295,9 @@ export type AgendamentoOrderByWithRelationInput = {
   dataHora?: Prisma.SortOrder
   valor?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  statusPagamento?: Prisma.SortOrder
+  formaPagamento?: Prisma.SortOrderInput | Prisma.SortOrder
+  dataPagamento?: Prisma.SortOrderInput | Prisma.SortOrder
   observacao?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -288,6 +315,9 @@ export type AgendamentoWhereUniqueInput = Prisma.AtLeast<{
   dataHora?: Prisma.DateTimeFilter<"Agendamento"> | Date | string
   valor?: Prisma.DecimalFilter<"Agendamento"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFilter<"Agendamento"> | string
+  statusPagamento?: Prisma.StringFilter<"Agendamento"> | string
+  formaPagamento?: Prisma.StringNullableFilter<"Agendamento"> | string | null
+  dataPagamento?: Prisma.DateTimeNullableFilter<"Agendamento"> | Date | string | null
   observacao?: Prisma.StringNullableFilter<"Agendamento"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Agendamento"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Agendamento"> | Date | string
@@ -302,6 +332,9 @@ export type AgendamentoOrderByWithAggregationInput = {
   dataHora?: Prisma.SortOrder
   valor?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  statusPagamento?: Prisma.SortOrder
+  formaPagamento?: Prisma.SortOrderInput | Prisma.SortOrder
+  dataPagamento?: Prisma.SortOrderInput | Prisma.SortOrder
   observacao?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -322,6 +355,9 @@ export type AgendamentoScalarWhereWithAggregatesInput = {
   dataHora?: Prisma.DateTimeWithAggregatesFilter<"Agendamento"> | Date | string
   valor?: Prisma.DecimalWithAggregatesFilter<"Agendamento"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringWithAggregatesFilter<"Agendamento"> | string
+  statusPagamento?: Prisma.StringWithAggregatesFilter<"Agendamento"> | string
+  formaPagamento?: Prisma.StringNullableWithAggregatesFilter<"Agendamento"> | string | null
+  dataPagamento?: Prisma.DateTimeNullableWithAggregatesFilter<"Agendamento"> | Date | string | null
   observacao?: Prisma.StringNullableWithAggregatesFilter<"Agendamento"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Agendamento"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Agendamento"> | Date | string
@@ -331,6 +367,9 @@ export type AgendamentoCreateInput = {
   dataHora: Date | string
   valor: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
+  statusPagamento?: string
+  formaPagamento?: string | null
+  dataPagamento?: Date | string | null
   observacao?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -345,6 +384,9 @@ export type AgendamentoUncheckedCreateInput = {
   dataHora: Date | string
   valor: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
+  statusPagamento?: string
+  formaPagamento?: string | null
+  dataPagamento?: Date | string | null
   observacao?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -354,6 +396,9 @@ export type AgendamentoUpdateInput = {
   dataHora?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valor?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPagamento?: Prisma.StringFieldUpdateOperationsInput | string
+  formaPagamento?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dataPagamento?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   observacao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -368,6 +413,9 @@ export type AgendamentoUncheckedUpdateInput = {
   dataHora?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valor?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPagamento?: Prisma.StringFieldUpdateOperationsInput | string
+  formaPagamento?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dataPagamento?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   observacao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -380,6 +428,9 @@ export type AgendamentoCreateManyInput = {
   dataHora: Date | string
   valor: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
+  statusPagamento?: string
+  formaPagamento?: string | null
+  dataPagamento?: Date | string | null
   observacao?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -389,6 +440,9 @@ export type AgendamentoUpdateManyMutationInput = {
   dataHora?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valor?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPagamento?: Prisma.StringFieldUpdateOperationsInput | string
+  formaPagamento?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dataPagamento?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   observacao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -401,6 +455,9 @@ export type AgendamentoUncheckedUpdateManyInput = {
   dataHora?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valor?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPagamento?: Prisma.StringFieldUpdateOperationsInput | string
+  formaPagamento?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dataPagamento?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   observacao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -423,6 +480,9 @@ export type AgendamentoCountOrderByAggregateInput = {
   dataHora?: Prisma.SortOrder
   valor?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  statusPagamento?: Prisma.SortOrder
+  formaPagamento?: Prisma.SortOrder
+  dataPagamento?: Prisma.SortOrder
   observacao?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -442,6 +502,9 @@ export type AgendamentoMaxOrderByAggregateInput = {
   dataHora?: Prisma.SortOrder
   valor?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  statusPagamento?: Prisma.SortOrder
+  formaPagamento?: Prisma.SortOrder
+  dataPagamento?: Prisma.SortOrder
   observacao?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -454,6 +517,9 @@ export type AgendamentoMinOrderByAggregateInput = {
   dataHora?: Prisma.SortOrder
   valor?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  statusPagamento?: Prisma.SortOrder
+  formaPagamento?: Prisma.SortOrder
+  dataPagamento?: Prisma.SortOrder
   observacao?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -550,10 +616,17 @@ export type AgendamentoUncheckedUpdateManyWithoutClienteNestedInput = {
   deleteMany?: Prisma.AgendamentoScalarWhereInput | Prisma.AgendamentoScalarWhereInput[]
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type AgendamentoCreateWithoutProcedimentoInput = {
   dataHora: Date | string
   valor: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
+  statusPagamento?: string
+  formaPagamento?: string | null
+  dataPagamento?: Date | string | null
   observacao?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -566,6 +639,9 @@ export type AgendamentoUncheckedCreateWithoutProcedimentoInput = {
   dataHora: Date | string
   valor: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
+  statusPagamento?: string
+  formaPagamento?: string | null
+  dataPagamento?: Date | string | null
   observacao?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -607,6 +683,9 @@ export type AgendamentoScalarWhereInput = {
   dataHora?: Prisma.DateTimeFilter<"Agendamento"> | Date | string
   valor?: Prisma.DecimalFilter<"Agendamento"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFilter<"Agendamento"> | string
+  statusPagamento?: Prisma.StringFilter<"Agendamento"> | string
+  formaPagamento?: Prisma.StringNullableFilter<"Agendamento"> | string | null
+  dataPagamento?: Prisma.DateTimeNullableFilter<"Agendamento"> | Date | string | null
   observacao?: Prisma.StringNullableFilter<"Agendamento"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Agendamento"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Agendamento"> | Date | string
@@ -616,6 +695,9 @@ export type AgendamentoCreateWithoutClienteInput = {
   dataHora: Date | string
   valor: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
+  statusPagamento?: string
+  formaPagamento?: string | null
+  dataPagamento?: Date | string | null
   observacao?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -628,6 +710,9 @@ export type AgendamentoUncheckedCreateWithoutClienteInput = {
   dataHora: Date | string
   valor: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
+  statusPagamento?: string
+  formaPagamento?: string | null
+  dataPagamento?: Date | string | null
   observacao?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -665,6 +750,9 @@ export type AgendamentoCreateManyProcedimentoInput = {
   dataHora: Date | string
   valor: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
+  statusPagamento?: string
+  formaPagamento?: string | null
+  dataPagamento?: Date | string | null
   observacao?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -674,6 +762,9 @@ export type AgendamentoUpdateWithoutProcedimentoInput = {
   dataHora?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valor?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPagamento?: Prisma.StringFieldUpdateOperationsInput | string
+  formaPagamento?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dataPagamento?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   observacao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -686,6 +777,9 @@ export type AgendamentoUncheckedUpdateWithoutProcedimentoInput = {
   dataHora?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valor?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPagamento?: Prisma.StringFieldUpdateOperationsInput | string
+  formaPagamento?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dataPagamento?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   observacao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -697,6 +791,9 @@ export type AgendamentoUncheckedUpdateManyWithoutProcedimentoInput = {
   dataHora?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valor?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPagamento?: Prisma.StringFieldUpdateOperationsInput | string
+  formaPagamento?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dataPagamento?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   observacao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -708,6 +805,9 @@ export type AgendamentoCreateManyClienteInput = {
   dataHora: Date | string
   valor: runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: string
+  statusPagamento?: string
+  formaPagamento?: string | null
+  dataPagamento?: Date | string | null
   observacao?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -717,6 +817,9 @@ export type AgendamentoUpdateWithoutClienteInput = {
   dataHora?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valor?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPagamento?: Prisma.StringFieldUpdateOperationsInput | string
+  formaPagamento?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dataPagamento?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   observacao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -729,6 +832,9 @@ export type AgendamentoUncheckedUpdateWithoutClienteInput = {
   dataHora?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valor?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPagamento?: Prisma.StringFieldUpdateOperationsInput | string
+  formaPagamento?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dataPagamento?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   observacao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -740,6 +846,9 @@ export type AgendamentoUncheckedUpdateManyWithoutClienteInput = {
   dataHora?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   valor?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  statusPagamento?: Prisma.StringFieldUpdateOperationsInput | string
+  formaPagamento?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dataPagamento?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   observacao?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -754,6 +863,9 @@ export type AgendamentoSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   dataHora?: boolean
   valor?: boolean
   status?: boolean
+  statusPagamento?: boolean
+  formaPagamento?: boolean
+  dataPagamento?: boolean
   observacao?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -768,6 +880,9 @@ export type AgendamentoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   dataHora?: boolean
   valor?: boolean
   status?: boolean
+  statusPagamento?: boolean
+  formaPagamento?: boolean
+  dataPagamento?: boolean
   observacao?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -782,6 +897,9 @@ export type AgendamentoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   dataHora?: boolean
   valor?: boolean
   status?: boolean
+  statusPagamento?: boolean
+  formaPagamento?: boolean
+  dataPagamento?: boolean
   observacao?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -796,12 +914,15 @@ export type AgendamentoSelectScalar = {
   dataHora?: boolean
   valor?: boolean
   status?: boolean
+  statusPagamento?: boolean
+  formaPagamento?: boolean
+  dataPagamento?: boolean
   observacao?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AgendamentoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clienteId" | "procedimentoId" | "dataHora" | "valor" | "status" | "observacao" | "createdAt" | "updatedAt", ExtArgs["result"]["agendamento"]>
+export type AgendamentoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clienteId" | "procedimentoId" | "dataHora" | "valor" | "status" | "statusPagamento" | "formaPagamento" | "dataPagamento" | "observacao" | "createdAt" | "updatedAt", ExtArgs["result"]["agendamento"]>
 export type AgendamentoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cliente?: boolean | Prisma.ClienteDefaultArgs<ExtArgs>
   procedimento?: boolean | Prisma.ProcedimentoDefaultArgs<ExtArgs>
@@ -828,6 +949,9 @@ export type $AgendamentoPayload<ExtArgs extends runtime.Types.Extensions.Interna
     dataHora: Date
     valor: runtime.Decimal
     status: string
+    statusPagamento: string
+    formaPagamento: string | null
+    dataPagamento: Date | null
     observacao: string | null
     createdAt: Date
     updatedAt: Date
@@ -1262,6 +1386,9 @@ export interface AgendamentoFieldRefs {
   readonly dataHora: Prisma.FieldRef<"Agendamento", 'DateTime'>
   readonly valor: Prisma.FieldRef<"Agendamento", 'Decimal'>
   readonly status: Prisma.FieldRef<"Agendamento", 'String'>
+  readonly statusPagamento: Prisma.FieldRef<"Agendamento", 'String'>
+  readonly formaPagamento: Prisma.FieldRef<"Agendamento", 'String'>
+  readonly dataPagamento: Prisma.FieldRef<"Agendamento", 'DateTime'>
   readonly observacao: Prisma.FieldRef<"Agendamento", 'String'>
   readonly createdAt: Prisma.FieldRef<"Agendamento", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Agendamento", 'DateTime'>

@@ -21,6 +21,10 @@ export default function ProcedimentoPage() {
   const [modalAberto, setModalAberto] = useState(false);
   const [procedimentoEditando, setProcedimentoEditando] = useState<number | null>(null);
 
+  const [procedimentoExcluindo, setProcedimentoExcluindo] = useState<Procedimento | null>(null)
+  const [excluindo, setExcluindo] = useState(false)
+  const [erroExclusao, setErroExclusao] = useState("")
+
   const [nome, setNome] = useState("");
   const [descricao, setDescricao] = useState("");
   const [preco, setPreco] = useState("");
@@ -59,9 +63,18 @@ export default function ProcedimentoPage() {
       return;
     }
 
-    if (Number(preco) <= 0 || Number(duracao) <= 0) {
-      alert("Informe um preço e uma duração válidos.");
-      return;
+    const valorNumerico = Number(preco)
+    const duracaoNumerica = Number(duracao)
+
+    if(
+      !Number.isFinite(valorNumerico) ||
+      valorNumerico <= 0 ||
+      !/^\d+(\.\d{1,2})?$/.test(preco) ||
+      !Number.isInteger(duracaoNumerica) ||
+      duracaoNumerica <= 0
+    ){
+      alert("Informe um preço válido e uma duração em minutos inteiros.")
+      return
     }
 
     const dados = {
@@ -132,35 +145,42 @@ export default function ProcedimentoPage() {
 
   // EXCLUIR PROCEDIMENTO
   async function excluirProcedimento(id: number) {
-    const confirmar = confirm("Deseja excluir este procedimento?");
+    setExcluindo(true)
+    setErroExclusao("")
 
-    if (!confirmar) return;
-
-    try {
+    try{
       const resposta = await fetch(
         `/api/procedimentos?id=${id}`,
-        {
-          method: "DELETE",
-        }
-      );
+        {method: "DELETE"}
+      )
 
-      const resultado = await resposta.json();
+      const resultado = await resposta.json()
 
-      if (!resposta.ok) {
-        throw new Error(resultado.erro || "Não foi possível excluir.");
+      if(!resposta.ok){
+        throw new Error(
+          resultado.erro || "Não foi possível excluir."
+        )
       }
 
-      await carregarProcedimentos();
+      await carregarProcedimentos()
 
-      alert("Procedimento excluído com sucesso!");
-    } catch (error) {
-      console.error(error);
-      alert(
+      setProcedimentoExcluindo(null)
+      
+      alert("Procedimento excluído com sucesso!")
+
+    }catch(error){
+      console.error(error)
+
+      setErroExclusao(
         error instanceof Error
           ? error.message
           : "Erro ao excluir procedimento."
-      );
+      )
+
+    }finally{
+      setExcluindo(false)
     }
+
   }
 
   //ALTERNAR STATUS DO PROCEDIMENTO
@@ -301,7 +321,11 @@ export default function ProcedimentoPage() {
 
                         <button
                           title="Excluir procedimento"
-                          onClick={() => excluirProcedimento(procedimento.id)}
+                          onClick={() => {
+                            setProcedimentoExcluindo(procedimento)
+                            setErroExclusao("")
+                            }
+                          }
                           className="text-red-500"
                         >
                           <Trash2 size={18} />
@@ -371,6 +395,55 @@ export default function ProcedimentoPage() {
                   {procedimentoEditando !== null
                     ? "Salvar alterações"
                     : "Salvar procedimento"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {procedimentoExcluindo && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-lg">
+              <h2 className="text-xl font-semibold text-[#55483f]">
+                Excluir procedimento
+              </h2>
+
+              <p className="mt-3 text-sm text-[#8b7b6d]">
+                Tem certeza de que deseja excluir o procedimento{" "}
+                <strong>{procedimentoExcluindo.nome}</strong>?
+              </p>
+
+              <p className="mt-2 text-sm text-red-600">
+                Essa ação não poderá ser desfeita.
+              </p>
+
+              {erroExclusao && (
+                <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                  {erroExclusao}
+                </p>
+              )}
+
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (excluindo) return;
+                    setProcedimentoExcluindo(null);
+                    setErroExclusao("");
+                  }}
+                  disabled={excluindo}
+                  className="rounded-lg border px-4 py-2 text-[#55483f] disabled:opacity-50"
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => excluirProcedimento(procedimentoExcluindo.id)}
+                  disabled={excluindo}
+                  className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {excluindo ? "Excluindo..." : "Excluir procedimento"}
                 </button>
               </div>
             </div>
